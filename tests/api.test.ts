@@ -9,6 +9,7 @@ import {
   addAttendee,
   addEvent,
   setupTemporaryDatabase,
+  TODAY,
   validAttendee,
   validEvent,
 } from "./helpers";
@@ -65,6 +66,22 @@ describe("/api/events", () => {
     expect(await response.json()).toEqual({
       errors: ["Açıklama en fazla 500 karakter olabilir."],
     });
+  });
+
+  test("POST geçmiş tarihte 400 ve hata mesajı döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, date: "2029-12-31" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+  });
+
+  test("POST bugünün tarihiyle etkinlik oluşturur", async () => {
+    const body = JSON.stringify({ ...validEvent, date: TODAY });
+    const response = await postEvent(postRequest(body));
+    expect(response.status).toBe(201);
   });
 
   test("POST geçersiz kontenjanda 400 ve hata mesajı döndürür", async () => {

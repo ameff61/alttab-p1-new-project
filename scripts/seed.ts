@@ -3,6 +3,7 @@ import { closeDb } from "@/lib/db";
 import { clearAllData } from "@/lib/repository";
 import { checkIn, createEvent, registerAttendee } from "@/lib/services";
 import type { Result } from "@/lib/types";
+import { today } from "@/lib/validation";
 
 const EVENTS = [
   {
@@ -73,8 +74,9 @@ function createAttendee(index: number) {
   };
 }
 
+// Doğrulamayla aynı "bugün"den (Türkiye saati) başlayarak gün ekler.
 function dateAfterDays(days: number): string {
-  const date = new Date();
+  const date = new Date(`${today()}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }

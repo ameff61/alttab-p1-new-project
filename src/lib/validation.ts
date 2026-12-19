@@ -8,7 +8,18 @@ export const DESCRIPTION_MAX_LENGTH = 500;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export function validateEvent(raw: RawInput): Result<EventInput> {
+// Türkiye saatine göre bugünün tarihi: "2026-05-20" biçiminde.
+export function today(): string {
+  return new Date().toLocaleDateString("en-CA", {
+    timeZone: "Europe/Istanbul",
+  });
+}
+
+// `currentDate` testlerde sabit bir "bugün" verebilmek içindir.
+export function validateEvent(
+  raw: RawInput,
+  currentDate: string = today(),
+): Result<EventInput> {
   const title = toText(raw.title);
   const description = toText(raw.description);
   const date = toText(raw.date);
@@ -20,7 +31,11 @@ export function validateEvent(raw: RawInput): Result<EventInput> {
   if (description.length > DESCRIPTION_MAX_LENGTH) {
     errors.push("Açıklama en fazla 500 karakter olabilir.");
   }
-  if (!isValidDate(date)) errors.push("Geçerli bir tarih girin.");
+  if (!isValidDate(date)) {
+    errors.push("Geçerli bir tarih girin.");
+  } else if (date < currentDate) {
+    errors.push("Etkinlik tarihi bugünden önce olamaz.");
+  }
   if (location === "") errors.push("Yer boş olamaz.");
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
     errors.push("Kontenjan 1 veya daha büyük bir tam sayı olmalı.");

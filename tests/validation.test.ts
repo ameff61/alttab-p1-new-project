@@ -1,13 +1,17 @@
 // Doğrulama kurallarının testleri.
 import { describe, expect, test } from "vitest";
-import { validateEvent, validateRegistration } from "@/lib/validation";
-import { validAttendee, validEvent } from "./helpers";
+import { today, validateEvent, validateRegistration } from "@/lib/validation";
+import { TODAY, validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
+const PAST_DATE_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
 const DESCRIPTION_ERROR = "Açıklama en fazla 500 karakter olabilir.";
 
-function eventErrors(fields: Record<string, unknown>): string[] {
-  const result = validateEvent({ ...validEvent, ...fields });
+function eventErrors(
+  fields: Record<string, unknown>,
+  currentDate: string = TODAY,
+): string[] {
+  const result = validateEvent({ ...validEvent, ...fields }, currentDate);
   return result.ok ? [] : result.errors;
 }
 
@@ -74,6 +78,31 @@ describe("etkinlik doğrulama", () => {
       expect(eventErrors({ date })).toEqual(["Geçerli bir tarih girin."]);
     },
   );
+
+  test.each(["2029-12-31", "2000-01-01"])(
+    "bugünden önceki tarih reddedilir: %j",
+    (date) => {
+      expect(eventErrors({ date })).toEqual([PAST_DATE_ERROR]);
+    },
+  );
+
+  test.each([TODAY, "2030-01-02", "2031-06-15"])(
+    "bugün ve sonraki tarihler kabul edilir: %j",
+    (date) => {
+      expect(eventErrors({ date })).toEqual([]);
+    },
+  );
+
+  test("geçmiş tarih ve diğer hatalar birlikte döner", () => {
+    expect(eventErrors({ title: "", date: "2029-12-31" })).toEqual([
+      "Başlık boş olamaz.",
+      PAST_DATE_ERROR,
+    ]);
+  });
+
+  test("bugün verilmezse Türkiye saatine göre bugün kullanılır", () => {
+    expect(validateEvent({ ...validEvent, date: today() }).ok).toBe(true);
+  });
 
   test("kontenjan 1 olabilir", () => {
     expect(eventErrors({ capacity: 1 })).toEqual([]);
