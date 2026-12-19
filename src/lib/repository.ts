@@ -28,13 +28,13 @@ export function findAllEvents(): EventWithCount[] {
        GROUP BY events.id
        ORDER BY events.date, events.id`,
     )
-    .all() as EventWithCount[];
+    .all() as unknown as EventWithCount[];
 }
 
 export function findEventById(id: number): Event | undefined {
   return getDb()
     .prepare(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`)
-    .get(id) as Event | undefined;
+    .get(id) as unknown as Event | undefined;
 }
 
 export function insertEvent(input: EventInput): Event {
@@ -50,7 +50,7 @@ export function insertEvent(input: EventInput): Event {
       input.location,
       input.capacity,
       new Date().toISOString(),
-    ) as Event;
+    ) as unknown as Event;
 }
 
 export function findRegistrationsByEventId(eventId: number): Registration[] {
@@ -59,13 +59,13 @@ export function findRegistrationsByEventId(eventId: number): Registration[] {
       `SELECT ${REGISTRATION_COLUMNS} FROM registrations
        WHERE event_id = ? ORDER BY id`,
     )
-    .all(eventId) as Registration[];
+    .all(eventId) as unknown as Registration[];
 }
 
 export function findRegistrationById(id: number): Registration | undefined {
   return getDb()
     .prepare(`SELECT ${REGISTRATION_COLUMNS} FROM registrations WHERE id = ?`)
-    .get(id) as Registration | undefined;
+    .get(id) as unknown as Registration | undefined;
 }
 
 export function insertRegistration(
@@ -83,7 +83,7 @@ export function insertRegistration(
       input.fullName,
       input.email,
       new Date().toISOString(),
-    ) as Registration;
+    ) as unknown as Registration;
 }
 
 export function markCheckedIn(id: number): Registration {
@@ -92,7 +92,7 @@ export function markCheckedIn(id: number): Registration {
       `UPDATE registrations SET checked_in_at = ? WHERE id = ?
        RETURNING ${REGISTRATION_COLUMNS}`,
     )
-    .get(new Date().toISOString(), id) as Registration;
+    .get(new Date().toISOString(), id) as unknown as Registration;
 }
 
 // Örnek veri yüklenmeden önce tabloları boşaltır.

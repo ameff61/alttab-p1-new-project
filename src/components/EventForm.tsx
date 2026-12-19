@@ -2,6 +2,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { createEventAction } from "@/app/actions";
 import { FormErrors } from "./FormErrors";
 
@@ -33,9 +34,12 @@ export function EventForm() {
           defaultValue={state.values.capacity}
         />
       </label>
-      <button className="button" disabled={isPending}>
-        Etkinliği oluştur
-      </button>
+      <div className="form-actions">
+        <button className="button" disabled={isPending}>
+          Etkinliği oluştur
+        </button>
+        <Link href="/">Vazgeç</Link>
+      </div>
       <FormErrors errors={state.errors} />
     </form>
   );

@@ -1,7 +1,7 @@
 // SQLite bağlantısını açar ve tabloları ilk bağlantıda oluşturur.
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 
 const CREATE_TABLES = `
   CREATE TABLE IF NOT EXISTS events (
@@ -23,14 +23,14 @@ const CREATE_TABLES = `
   );
 `;
 
-let connection: Database.Database | undefined;
+let connection: DatabaseSync | undefined;
 
 // Açık bağlantıyı döndürür; yoksa yeni bağlantı açar.
-export function getDb(): Database.Database {
+export function getDb(): DatabaseSync {
   if (!connection) {
     const path = process.env.DATABASE_PATH ?? "data/app.db";
     mkdirSync(dirname(path), { recursive: true });
-    connection = new Database(path);
+    connection = new DatabaseSync(path);
     connection.exec(CREATE_TABLES);
   }
   return connection;

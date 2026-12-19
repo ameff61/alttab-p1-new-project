@@ -139,6 +139,12 @@ th {
   justify-self: start;
 }
 
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .form-errors {
   margin: 0;
   padding-left: 1.25rem;
