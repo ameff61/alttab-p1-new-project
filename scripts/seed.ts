@@ -7,6 +7,8 @@ import type { Result } from "@/lib/types";
 const EVENTS = [
   {
     title: "Yapay Zeka Atölyesi",
+    description:
+      "Temel kavramlardan başlayıp küçük bir sohbet botu geliştireceğimiz uygulamalı atölye. Dizüstü bilgisayarınızı getirmeyi unutmayın.",
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
@@ -15,6 +17,8 @@ const EVENTS = [
   },
   {
     title: "Web Geliştirme Buluşması",
+    description:
+      "Next.js ve TypeScript deneyimlerinin paylaşılacağı kısa sunumlar ve ardından serbest sohbet.",
     inDays: 7,
     location: "Ankara",
     capacity: 10,

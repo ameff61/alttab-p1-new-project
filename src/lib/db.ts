@@ -7,6 +7,7 @@ const CREATE_TABLES = `
   CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY,
     title TEXT NOT NULL,
+    description TEXT,
     date TEXT NOT NULL,
     location TEXT NOT NULL,
     capacity INTEGER NOT NULL,
@@ -25,6 +26,14 @@ const CREATE_TABLES = `
 
 let connection: DatabaseSync | undefined;
 
+// Kolon eklenmeden önce oluşturulmuş veritabanlarına eksik kolonları ekler.
+function migrate(db: DatabaseSync): void {
+  const columns = db.prepare("PRAGMA table_info(events)").all();
+  if (!columns.some((column) => column.name === "description")) {
+    db.exec("ALTER TABLE events ADD COLUMN description TEXT");
+  }
+}
+
 // Açık bağlantıyı döndürür; yoksa yeni bağlantı açar.
 export function getDb(): DatabaseSync {
   if (!connection) {
@@ -32,6 +41,7 @@ export function getDb(): DatabaseSync {
     mkdirSync(dirname(path), { recursive: true });
     connection = new DatabaseSync(path);
     connection.exec(CREATE_TABLES);
+    migrate(connection);
   }
   return connection;
 }
