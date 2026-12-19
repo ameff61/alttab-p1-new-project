@@ -15,6 +15,10 @@ import {
   type RawInput,
 } from "./validation";
 
+// Hem kayıt hatasında hem etkinlik sayfasındaki bildirimde aynı metin görünür.
+export const CAPACITY_FULL_MESSAGE =
+  "Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.";
+
 export function listEvents(): EventWithCount[] {
   return repository.findAllEvents();
 }
@@ -48,7 +52,9 @@ export function registerAttendee(
   const validation = validateRegistration(raw);
   if (!validation.ok) return validation;
 
-  if (detail.value.summary.available === 0) return conflict("Kontenjan doldu.");
+  if (detail.value.summary.available === 0) {
+    return conflict(CAPACITY_FULL_MESSAGE);
+  }
 
   const registration = repository.insertRegistration(eventId, validation.value);
   return { ok: true, value: registration };
