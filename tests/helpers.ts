@@ -2,10 +2,13 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { closeDb } from "@/lib/db";
 import { createEvent, registerAttendee } from "@/lib/services";
 import type { Event, Registration, Result } from "@/lib/types";
+
+// Testlerde "bugün" olarak kullanılan sabit tarih.
+export const TODAY = "2030-01-01";
 
 export const validEvent = {
   title: "Test Etkinliği",
@@ -20,15 +23,19 @@ export const validAttendee = {
 };
 
 // Her testten önce boş bir veritabanı hazırlar, testten sonra siler.
+// Saat TODAY'e sabitlenir; testler gerçek takvime bağlı kalmaz.
 export function setupTemporaryDatabase() {
   let folder: string;
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(`${TODAY}T09:00:00Z`);
     folder = mkdtempSync(join(tmpdir(), "etkinlik-kayit-"));
     process.env.DATABASE_PATH = join(folder, "test.db");
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     closeDb();
     rmSync(folder, { recursive: true });
   });

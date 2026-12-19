@@ -13,6 +13,7 @@ import {
   addEvent,
   unwrap,
   setupTemporaryDatabase,
+  TODAY,
   validAttendee,
   validEvent,
 } from "./helpers";
@@ -39,6 +40,31 @@ describe("etkinlikler", () => {
 
     const counts = listEvents().map((item) => item.registeredCount);
     expect(counts).toEqual([1, 0]);
+  });
+});
+
+describe("etkinlik tarihi", () => {
+  test("geçmiş tarihli etkinlik oluşturulmaz", () => {
+    const result = createEvent({ ...validEvent, date: "2029-12-31" });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+    expect(listEvents()).toEqual([]);
+  });
+
+  test("bugünün tarihiyle etkinlik oluşturulur", () => {
+    expect(createEvent({ ...validEvent, date: TODAY }).ok).toBe(true);
+  });
+
+  test("bugün parametre olarak verilebilir", () => {
+    const result = createEvent(
+      { ...validEvent, date: "2030-05-20" },
+      "2030-06-01",
+    );
+    expect(result.ok).toBe(false);
   });
 });
 
