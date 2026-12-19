@@ -4,17 +4,22 @@ import type { EventInput, Failure, RegistrationInput, Result } from "./types";
 // Doğrulanmamış veri: alanların varlığı ve tipi henüz bilinmez.
 export type RawInput = Record<string, unknown>;
 
+export const DESCRIPTION_MAX_LENGTH = 500;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validateEvent(raw: RawInput): Result<EventInput> {
   const title = toText(raw.title);
+  const description = toText(raw.description);
   const date = toText(raw.date);
   const location = toText(raw.location);
   const capacity = toNumber(raw.capacity);
   const errors: string[] = [];
 
   if (title === "") errors.push("Başlık boş olamaz.");
+  if (description.length > DESCRIPTION_MAX_LENGTH) {
+    errors.push("Açıklama en fazla 500 karakter olabilir.");
+  }
   if (!isValidDate(date)) errors.push("Geçerli bir tarih girin.");
   if (location === "") errors.push("Yer boş olamaz.");
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
@@ -22,7 +27,16 @@ export function validateEvent(raw: RawInput): Result<EventInput> {
   }
 
   if (errors.length > 0) return invalid(errors);
-  return { ok: true, value: { title, date, location, capacity } };
+  return {
+    ok: true,
+    value: {
+      title,
+      description: description || null,
+      date,
+      location,
+      capacity,
+    },
+  };
 }
 
 export function validateRegistration(raw: RawInput): Result<RegistrationInput> {

@@ -3,6 +3,7 @@
 export interface Event {
   id: number;
   title: string;
+  description: string | null; // boş bırakılabilir, en fazla 500 karakter
   date: string; // "2026-05-20" biçiminde
   location: string;
   capacity: number;
@@ -37,7 +38,7 @@ export interface EventDetail {
 // Yeni kayıt oluştururken kullanıcıdan alınan, doğrulanmış bilgiler.
 export type EventInput = Pick<
   Event,
-  "title" | "date" | "location" | "capacity"
+  "title" | "description" | "date" | "location" | "capacity"
 >;
 export type RegistrationInput = Pick<Registration, "fullName" | "email">;
 

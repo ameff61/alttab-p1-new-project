@@ -19,6 +19,15 @@ export function EventForm() {
         <input name="title" defaultValue={state.values.title} />
       </label>
       <label>
+        Açıklama{" "}
+        <span className="muted">(isteğe bağlı, en fazla 500 karakter)</span>
+        <textarea
+          name="description"
+          rows={4}
+          defaultValue={state.values.description}
+        />
+      </label>
+      <label>
         Tarih
         <input name="date" type="date" defaultValue={state.values.date} />
       </label>
